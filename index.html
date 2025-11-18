@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compressor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #05060f;
+      --card: #10131f;
+      --accent: #7c5dfa;
+      --accent-soft: rgba(124, 93, 250, 0.18);
+      --text: #f7f7fb;
+      --muted: rgba(255, 255, 255, 0.7);
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #f87171;
+      font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, rgba(124, 93, 250, 0.35), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(99, 102, 241, 0.25), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(1.5rem, 3vw, 3.5rem) 1rem 4rem;
+    }
+
+    main {
+      width: min(960px, 100%);
+      background: rgba(12, 14, 25, 0.75);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 15px 60px rgba(5, 6, 15, 0.65);
+      overflow: hidden;
+    }
+
+    header {
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    form {
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      display: grid;
+      gap: 1.25rem;
+      background: rgba(10, 12, 20, 0.85);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    label {
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="file"] {
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 1.25rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    input[type="file"]:hover {
+      border-color: var(--accent);
+      background: rgba(124, 93, 250, 0.08);
+    }
+
+    .slider-wrapper {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .level-chip {
+      font-size: 0.95rem;
+      padding: 0.3rem 1.2rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 0.95rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #7c5dfa, #5f4bd8 65%);
+      color: white;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 12px 30px rgba(96, 88, 210, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .results {
+      padding: 0;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    thead {
+      background: rgba(124, 93, 250, 0.1);
+    }
+
+    th,
+    td {
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 999px;
+      padding: 0.25rem 0.9rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .status-pill[data-status="pending"] {
+      background: rgba(250, 204, 21, 0.1);
+      color: var(--warning);
+    }
+
+    .status-pill[data-status="success"] {
+      background: rgba(74, 222, 128, 0.1);
+      color: var(--success);
+    }
+
+    .status-pill[data-status="error"] {
+      background: rgba(248, 113, 113, 0.1);
+      color: var(--danger);
+    }
+
+    .download-btn {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .download-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem 3rem;
+      color: var(--muted);
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        border-radius: 18px;
+      }
+
+      header,
+      form {
+        padding: 1.25rem;
+      }
+
+      input[type="file"] {
+        padding: 1rem;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Image Compressor 🌈</h1>
+      <p>Crunch images (PNG, JPG, GIF, WebP) or documents (PDF, DOCX, PPTX, more) directly in the browser. No uploads, just speedy magic.</p>
+    </header>
+
+    <form id="compress-form">
+      <div class="field">
+        <label for="file-input">Select files to compress (multiple supported)</label>
+        <input id="file-input" type="file" multiple>
+      </div>
+
+      <div class="slider-wrapper">
+        <div class="slider-header">
+          <div>
+            <label for="compress-range">Compression Level</label>
+            <small style="display:block;color:var(--muted);margin-top:0.15rem;">Drag to balance quality &amp; size</small>
+          </div>
+          <span class="level-chip" id="level-chip">Crunchy 70%</span>
+        </div>
+        <input id="compress-range" type="range" min="10" max="90" value="70">
+      </div>
+
+      <button type="submit">Compress Now ⚡</button>
+    </form>
+
+    <section class="results">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>File</th>
+            <th>Type</th>
+            <th>Original</th>
+            <th>Compressed</th>
+            <th>Savings</th>
+            <th>Status</th>
+            <th>Download</th>
+          </tr>
+        </thead>
+        <tbody id="results-body">
+          <tr class="empty-state" id="empty-row">
+            <td colspan="8">
+              <span>🧊</span>
+              Drop some files to start squeezing bytes.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <template id="result-row">
+    <tr>
+      <td data-cell="index"></td>
+      <td data-cell="name"></td>
+      <td data-cell="type"></td>
+      <td data-cell="original">—</td>
+      <td data-cell="compressed">—</td>
+      <td data-cell="savings">—</td>
+      <td data-cell="status">
+        <span class="status-pill" data-status="pending">⏳ Crunching…</span>
+      </td>
+      <td data-cell="download">—</td>
+    </tr>
+  </template>
+
+  <script>
+    const form = document.getElementById("compress-form");
+    const fileInput = document.getElementById("file-input");
+    const rangeInput = document.getElementById("compress-range");
+    const levelChip = document.getElementById("level-chip");
+    const resultsBody = document.getElementById("results-body");
+    const template = document.getElementById("result-row");
+    const emptyRow = document.getElementById("empty-row");
+    let jobCount = 0;
+
+    const sliderDescriptions = [
+      { max: 25, label: "Silky" },
+      { max: 50, label: "Balanced" },
+      { max: 70, label: "Crunchy" },
+      { max: 100, label: "Ultra" }
+    ];
+
+    rangeInput.addEventListener("input", () => {
+      const value = Number(rangeInput.value);
+      const descriptor = sliderDescriptions.find(desc => value <= desc.max) || sliderDescriptions.at(-1);
+      levelChip.textContent = `${descriptor.label} ${value}%`;
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) {
+        alert("Please choose at least one file.");
+        return;
+      }
+      if (emptyRow) {
+        emptyRow.remove();
+      }
+      const level = Number(rangeInput.value);
+      for (const file of files) {
+        await handleCompressionJob(file, level);
+      }
+      form.reset();
+      rangeInput.dispatchEvent(new Event("input"));
+    });
+
+    async function handleCompressionJob(file, level) {
+      jobCount += 1;
+      const row = template.content.cloneNode(true);
+      const tr = row.querySelector("tr");
+      const cells = Object.fromEntries([...tr.querySelectorAll("[data-cell]")].map(cell => [cell.dataset.cell, cell]));
+      cells.index.textContent = `#${jobCount}`;
+      cells.name.textContent = getEmojiForType(file.type) + " " + file.name;
+      cells.type.textContent = file.type || "unknown";
+      cells.original.textContent = formatBytes(file.size);
+      resultsBody.prepend(tr);
+
+      try {
+        const compressed = await compressFile(file, level);
+        const savings = calculateSavings(file.size, compressed.size);
+        setStatus(cells.status, "success", `✅ Saved ${savings.percent}%`);
+        cells.compressed.textContent = formatBytes(compressed.size);
+        cells.savings.textContent = `${savings.percent}% (${savings.delta})`;
+        cells.download.innerHTML = "";
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(compressed);
+        link.download = compressed.name;
+        link.className = "download-btn";
+        link.innerHTML = "⬇️ Grab";
+        cells.download.appendChild(link);
+      } catch (error) {
+        console.error(error);
+        setStatus(cells.status, "error", "💥 Failed");
+        cells.savings.textContent = "0%";
+        cells.compressed.textContent = "—";
+        cells.download.textContent = "—";
+        alert(`${file.name} – ${error.message}`);
+      }
+    }
+
+    function setStatus(cell, status, label) {
+      const pill = cell.querySelector(".status-pill");
+      pill.dataset.status = status;
+      pill.textContent = label;
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes)) return "—";
+      if (bytes === 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      const index = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${(bytes / Math.pow(1024, index)).toFixed(2)} ${units[index]}`;
+    }
+
+    function calculateSavings(original, compressed) {
+      const difference = Math.max(original - compressed, 0);
+      const percent = original ? Math.round((difference / original) * 100) : 0;
+      return { percent, delta: formatBytes(difference) };
+    }
+
+    function getEmojiForType(type) {
+      if (type.startsWith("image/")) return "🖼️";
+      if (type.includes("pdf")) return "📕";
+      if (type.includes("word") || type.includes("officedocument.wordprocessingml")) return "📝";
+      if (type.includes("presentation")) return "📊";
+      if (type.includes("sheet")) return "📈";
+      return "📁";
+    }
+
+    async function compressFile(file, level) {
+      if (file.type.startsWith("image/")) {
+        return await compressImage(file, level);
+      }
+      return await compressDocument(file, level);
+    }
+
+    async function compressImage(file, level) {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const quality = clamp((100 - level) / 100, 0.1, 0.95);
+      const scale = clamp(quality + 0.2, 0.35, 1);
+      canvas.width = Math.max(1, bitmap.width * scale);
+      canvas.height = Math.max(1, bitmap.height * scale);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Canvas export failed"))), file.type || "image/jpeg", quality);
+      });
+      const name = buildCompressedName(file.name, "mini");
+      return new File([blob], name, { type: blob.type });
+    }
+
+    async function compressDocument(file, level) {
+      if (!self.fflate) {
+        throw new Error("Compression engine not ready. Please retry.");
+      }
+      const buffer = await file.arrayBuffer();
+      const input = new Uint8Array(buffer);
+      const compressionLevel = clamp(Math.round(level / 10), 1, 9);
+      const zipped = fflate.zipSync({ [file.name]: input }, { level: compressionLevel });
+      const blob = new Blob([zipped], { type: "application/zip" });
+      const name = buildCompressedName(file.name.replace(/\.\w+$/, ""), "packed") + ".zip";
+      return new File([blob], name, { type: "application/zip" });
+    }
+
+    function buildCompressedName(originalName, suffix) {
+      const dotIndex = originalName.lastIndexOf(".");
+      if (dotIndex === -1) return `${originalName}-${suffix}`;
+      return `${originalName.slice(0, dotIndex)}-${suffix}${originalName.slice(dotIndex)}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+  </script>
+</body>
+</html>
+
